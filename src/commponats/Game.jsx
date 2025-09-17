@@ -2,12 +2,10 @@
 import useFilteredGames from "@/customHook/useFilteredGames";
 import Link from "next/link";
 import { useEffect, useRef, useMemo } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CgGames } from "react-icons/cg";
 import WelcomePage from "./WelcometoFinzoGames";
+import SmoothGameGrid from "@/components/SmoothGameGrid";
 
-gsap.registerPlugin(ScrollTrigger);
 
 const categoryImages = {
     "TRENDING GAMES": "/imgs/trending.png",
@@ -17,7 +15,7 @@ const categoryImages = {
 };
 
 const Game = () => {
-    const { filteredGames, buttonType } = useFilteredGames();
+    const { filteredGames, buttonType, loading } = useFilteredGames();
     const containerRef = useRef(null);
 
     // Group by category
@@ -30,6 +28,17 @@ const Game = () => {
     }, [filteredGames]);
 
    
+
+    if (loading) {
+        return (
+            <div className="mt-7 space-y-12" ref={containerRef}>
+                <div className="flex items-center justify-center py-20">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00D4D5]"></div>
+                    <span className="ml-3 text-white text-lg">Loading games...</span>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="mt-7 space-y-12" ref={containerRef}>
@@ -47,26 +56,7 @@ const Game = () => {
                             <h2 className="text-2xl font-bold text-white ">{category}</h2>
                         </button>
 
-                        <div className="flex items-center justify-center xl:justify-start flex-wrap gap-6 ">
-                            {gamesByCategory[category].map((game) => (
-                                <Link href={`/game/${game.slug}`} key={game.id} prefetch={false}>
-                                    <div className="relative flex flex-col items-center justify-center group cursor-pointer game-item">
-                                        <img
-                                            src={game.image}
-                                            alt={game.name}
-                                            className="max-w-[160px] xl:max-w-[200px] rounded-3xl object-cover"
-                                            loading="lazy"
-                                        />
-                                        <div className="absolute top-0 left-0 w-full h-full rounded-2xl bg-black opacity-0 group-hover:opacity-60 transition-all duration-300"></div>
-                                        <div className="absolute bottom-0 z-30 opacity-0 group-hover:opacity-100 transition-all duration-300">
-                                            <h1 className="text-white text-[20px] font-medium p-3 text-center">
-                                                {game.name}
-                                            </h1>
-                                        </div>
-                                    </div>
-                                </Link>
-                            ))}
-                        </div>
+                        <SmoothGameGrid games={gamesByCategory[category]} />
 
                     </div>
                 ))
@@ -75,26 +65,7 @@ const Game = () => {
                     <button className="mb-4 flex items-center gap-3 px-6 py-3 rounded-2xl text-white  text-[18px] sm:text-[20px] cursor-pointer transition bg-[#00273D] font-semibold">
                         <CgGames className="text-3xl" />{buttonType} Games
                     </button>
-                    <div className="flex items-center justify-center xl:justify-start flex-wrap gap-6">
-                        {filteredGames.map((game) => (
-                            <Link href={`/game/${game.slug}`} key={game.id} prefetch={false}>
-                                <div className="relative flex flex-col items-center justify-center group cursor-pointer game-item">
-                                    <img
-                                        src={game.image}
-                                        alt={game.name}
-                                        className="max-w-[160px] xl:max-w-[200px] rounded-3xl object-cover"
-                                        loading="lazy"
-                                    />
-                                    <div className="absolute top-0 left-0 w-full h-full rounded-2xl bg-black opacity-0 group-hover:opacity-60 transition-all duration-300"></div>
-                                    <div className="absolute bottom-0 z-30 opacity-0 group-hover:opacity-100 transition-all duration-300">
-                                        <h1 className="text-white text-[20px] font-medium p-3 text-center">
-                                            {game.name}
-                                        </h1>
-                                    </div>
-                                </div>
-                            </Link>
-                        ))}
-                    </div>
+                    <SmoothGameGrid games={filteredGames} />
                 </div>
             }
             <WelcomePage />

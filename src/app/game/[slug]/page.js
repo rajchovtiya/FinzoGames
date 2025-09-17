@@ -1,7 +1,7 @@
 'use client';
-import Link from "next/link"; // Correct import
+import Link from "next/link";
 import { useParams } from "next/navigation";
-import games from "@/data/gameData";
+import { loadGameData, loadBlogData } from "@/utils/dataCache";
 import LikeDislike from "@/commponats/LikeDislike";
 import GamesSection from "@/commponats/Redamimg";
 import RelatedGames from "@/commponats/RelatedGames";
@@ -10,36 +10,48 @@ import { MdFullscreen, MdFullscreenExit } from "react-icons/md";
 import { useState } from "react";
 import { useGamePlayer } from "@/customHook/useGamePlayer";
 import GameDescription from "@/commponats/GameDescription";
-import gsap from "gsap";
 import { useEffect, useRef } from "react";
 import { IoGameController } from "react-icons/io5";
-import { blogsDT } from "@/data/BlogDetail";
 
 const GameDetail = () => {
     const params = useParams();
     const { slug } = params;
     const imageRef = useRef(null);
+    const [game, setGame] = useState(null);
+    const [blogData, setBlogData] = useState(null);
+    const [dataLoading, setDataLoading] = useState(true);
 
     const [liked, setLiked] = useState(false);
+    
     useEffect(() => {
-        if (imageRef.current) {
-            gsap.to(imageRef.current, {
-                y: -20,
-                scale: 1.05,
-                duration: 0.8,
-                ease: "power1.inOut",
-                yoyo: true,
-                repeat: -1
-            });
-        }
-    }, []);
+        const loadData = async () => {
+            try {
+                const [games, blogs] = await Promise.all([
+                    loadGameData(),
+                    loadBlogData()
+                ]);
+                
+                const foundGame = games.find((g) => g.slug === slug);
+                const foundBlog = blogs.find((b) => b.slug === slug);
+                
+                setGame(foundGame);
+                setBlogData(foundBlog);
+            } catch (error) {
+                console.error('Error loading game data:', error);
+            } finally {
+                setDataLoading(false);
+            }
+        };
+        
+        loadData();
+    }, [slug]);
 
 
 
     const {
         containerRef,
         showGame,
-        loading,
+        gameLoading,
         isFullscreen,
         isMobile,
         startGame,
@@ -50,7 +62,14 @@ const GameDetail = () => {
 
     const handleLike = () => setLiked(prev => !prev);
 
-    const game = games.find((g) => g.slug === slug);
+    if (dataLoading) {
+        return (
+            <div className="p-5 text-white min-h-[100vh] flex items-center justify-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00D4D5]"></div>
+                <span className="ml-3 text-lg">Loading game...</span>
+            </div>
+        );
+    }
 
     if (!game) {
         return (
@@ -178,22 +197,18 @@ const GameDetail = () => {
                                 <div className="flex-1 p-1 md:p-3 flex flex-col md:flex-row ml-1 md:ml-2 justify-between items-start md:items-center">
 
                                     <div className="w-full md:max-w-[460px]">
-                                        {(() => {
-                                            const blog = blogsDT.find(b => b.slug === game.slug);
-                                            if (!blog) return null;
-                                            return (
-                                                <>
-                                                    <h2 className="text-[13px] text-base sm:text-lg md:text-2xl font-bold text-white mb-1">
-                                                        {blog.title}
-                                                    </h2>
-                                                    <p className="text-[10px] sm:text-sm md:text-base text-[#A8D0E6] leading-relaxed mb-2">
-                                                        {blog.overview.length > 150
-                                                            ? blog.overview.slice(0, 150) + "..."
-                                                            : blog.overview}
-                                                    </p>
-                                                </>
-                                            );
-                                        })()}
+                                        {blogData && (
+                                            <>
+                                                <h2 className="text-[13px] text-base sm:text-lg md:text-2xl font-bold text-white mb-1">
+                                                    {blogData.title}
+                                                </h2>
+                                                <p className="text-[10px] sm:text-sm md:text-base text-[#A8D0E6] leading-relaxed mb-2">
+                                                    {blogData.overview.length > 150
+                                                        ? blogData.overview.slice(0, 150) + "..."
+                                                        : blogData.overview}
+                                                </p>
+                                            </>
+                                        )}
                                     </div>
 
                                     <Link

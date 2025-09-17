@@ -5,6 +5,7 @@ import Navbar from "@/commponats/Navbar";
 import Footer from "@/commponats/Footer";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { loadGameData, loadBlogData } from "@/utils/dataCache";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -37,7 +38,7 @@ export default function RootLayout({ children }) {
       if (pathname.startsWith("/game/")) {
         const slug = pathname.split("/")[2];
         try {
-          const { default: games } = await import("@/data/gameData");
+          const games = await loadGameData();
           const game = games.find((g) => g.slug === slug);
           if (game) {
             newMetadata.title = `${game.name} - Play Game | FinzoGames`;
@@ -52,7 +53,7 @@ export default function RootLayout({ children }) {
       if (pathname.startsWith("/blog/")) {
         const slug = pathname.split("/")[1];
         try {
-          const { blogsDT } = await import("@/data/BlogDetail");
+          const blogsDT = await loadBlogData();
           const blog = blogsDT.find((b) => b.slug === slug);
           if (blog) {
             newMetadata.title = `${blog.name} - Blog | FinzoGames`;
@@ -113,6 +114,25 @@ export default function RootLayout({ children }) {
         <meta name="description" content={pageMetadata.description} />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link rel="canonical" href={pageMetadata.url} />
+        
+        {/* Service Worker Registration */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              if ('serviceWorker' in navigator) {
+                window.addEventListener('load', function() {
+                  navigator.serviceWorker.register('/sw.js')
+                    .then(function(registration) {
+                      console.log('SW registered: ', registration);
+                    })
+                    .catch(function(registrationError) {
+                      console.log('SW registration failed: ', registrationError);
+                    });
+                });
+              }
+            `,
+          }}
+        />
 
         {/* Open Graph */}
         <meta property="og:title" content={pageMetadata.title} />

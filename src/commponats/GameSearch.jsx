@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { CiSearch } from 'react-icons/ci';
 import Link from 'next/link';
+import { loadGameData } from '@/utils/dataCache';
 
 const GameSearch = ({ setMenuOpen }) => {
     const [query, setQuery] = useState('');
@@ -13,8 +14,11 @@ const GameSearch = ({ setMenuOpen }) => {
     useEffect(() => {
         if (query.length > 0 && games.length === 0) {
             setLoading(true);
-            import('@/data/gameData').then((module) => {
-                setGames(module.default);
+            loadGameData().then((gameData) => {
+                setGames(gameData);
+                setLoading(false);
+            }).catch((error) => {
+                console.error('Error loading games:', error);
                 setLoading(false);
             });
         }
