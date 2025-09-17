@@ -45,12 +45,12 @@ export default function Footer() {
                     <div className="flex-1 flex flex-col gap-4 md:items-start md:text-left">
                         <h4 className="text-2xl font-semibold text-gold">Quick Links</h4>
                         <div className="flex flex-col gap-2">
-                            <Link href="/" className="hover:text-[#00D3D5] text-[17px]">Home</Link>
-                            <Link href="/blog" className="hover:text-[#00D3D5] text-[17px]">Blog</Link>
-                            <Link href="/about-us" className="hover:text-[#00D3D5] text-[17px]">About Us</Link>
-                            <Link href="/contact-us" className="hover:text-[#00D3D5] text-[17px]">Contact Us</Link>
-                            <Link href="/privacy-policy" className="hover:text-[#00D3D5] text-[17px]">Privacy Policy</Link>
-                            <Link href="/terms-conditions" className="hover:text-[#00D3D5] text-[17px]">Terms & Conditions</Link>
+                            <Link href="/" prefetch={false} className="hover:text-[#00D3D5] text-[17px]">Home</Link>
+                            <Link href="/blog" prefetch={false} className="hover:text-[#00D3D5] text-[17px]">Blog</Link>
+                            <Link href="/about-us" prefetch={false} className="hover:text-[#00D3D5] text-[17px]">About Us</Link>
+                            <Link href="/contact-us" prefetch={false} className="hover:text-[#00D3D5] text-[17px]">Contact Us</Link>
+                            <Link href="/privacy-policy" prefetch={false} className="hover:text-[#00D3D5] text-[17px]">Privacy Policy</Link>
+                            <Link href="/terms-conditions" prefetch={false} className="hover:text-[#00D3D5] text-[17px]">Terms & Conditions</Link>
                         </div>
                     </div>
 
@@ -90,8 +90,8 @@ export default function Footer() {
                         © 2025 FinzoGames. All rights reserved
                     </p>
                     <div className="flex flex-wrap gap-6 justify-center md:justify-start text-sm">
-                        <Link href="/privacy-policy" className="hover:text-[#00D3D5]">Privacy Policy</Link>
-                        <Link href="/terms-conditions" className="hover:text-[#00D3D5]">Terms & Conditions</Link>
+                        <Link href="/privacy-policy" prefetch={false} className="hover:text-[#00D3D5]">Privacy Policy</Link>
+                        <Link href="/terms-conditions" prefetch={false} className="hover:text-[#00D3D5]">Terms & Conditions</Link>
                     </div>
                 </div>
             </div>

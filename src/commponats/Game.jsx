@@ -49,12 +49,13 @@ const Game = () => {
 
                         <div className="flex items-center justify-center xl:justify-start flex-wrap gap-6 ">
                             {gamesByCategory[category].map((game) => (
-                                <Link href={`/game/${game.slug}`} key={game.id}>
+                                <Link href={`/game/${game.slug}`} key={game.id} prefetch={false}>
                                     <div className="relative flex flex-col items-center justify-center group cursor-pointer game-item">
                                         <img
                                             src={game.image}
                                             alt={game.name}
                                             className="max-w-[160px] xl:max-w-[200px] rounded-3xl object-cover"
+                                            loading="lazy"
                                         />
                                         <div className="absolute top-0 left-0 w-full h-full rounded-2xl bg-black opacity-0 group-hover:opacity-60 transition-all duration-300"></div>
                                         <div className="absolute bottom-0 z-30 opacity-0 group-hover:opacity-100 transition-all duration-300">
@@ -76,12 +77,13 @@ const Game = () => {
                     </button>
                     <div className="flex items-center justify-center xl:justify-start flex-wrap gap-6">
                         {filteredGames.map((game) => (
-                            <Link href={`/game/${game.slug}`} key={game.id}>
+                            <Link href={`/game/${game.slug}`} key={game.id} prefetch={false}>
                                 <div className="relative flex flex-col items-center justify-center group cursor-pointer game-item">
                                     <img
                                         src={game.image}
                                         alt={game.name}
                                         className="max-w-[160px] xl:max-w-[200px] rounded-3xl object-cover"
+                                        loading="lazy"
                                     />
                                     <div className="absolute top-0 left-0 w-full h-full rounded-2xl bg-black opacity-0 group-hover:opacity-60 transition-all duration-300"></div>
                                     <div className="absolute bottom-0 z-30 opacity-0 group-hover:opacity-100 transition-all duration-300">

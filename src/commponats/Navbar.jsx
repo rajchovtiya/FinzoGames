@@ -60,6 +60,7 @@ const Navbar = () => {
                     <Link
                         key={link.path}
                         href={link.path}
+                        prefetch={false}
                         className={`cursor-pointer transition-colors duration-200 
                           ${pathname === link.path ? "text-[#00D3D5]" : "text-white hover:text-[#00D3D5]"}`}
                     >
@@ -94,6 +95,7 @@ const Navbar = () => {
                             key={link.path}
                             href={link.path}
                             onClick={() => setMenuOpen(false)}
+                            prefetch={false}
                             className={`cursor-pointer transition-colors duration-200 
                               ${pathname === link.path ? "text-[#00D3D5]" : "text-white hover:text-[#00D3D5]"}`}
                         >

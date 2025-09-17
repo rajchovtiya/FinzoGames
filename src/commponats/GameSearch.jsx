@@ -1,12 +1,24 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { CiSearch } from 'react-icons/ci';
 import Link from 'next/link';
-import games from '@/data/gameData';
 
 const GameSearch = ({ setMenuOpen }) => {
     const [query, setQuery] = useState('');
     const [showResults, setShowResults] = useState(false);
+    const [games, setGames] = useState([]);
+    const [loading, setLoading] = useState(false);
+
+    // Only load games when user starts searching
+    useEffect(() => {
+        if (query.length > 0 && games.length === 0) {
+            setLoading(true);
+            import('@/data/gameData').then((module) => {
+                setGames(module.default);
+                setLoading(false);
+            });
+        }
+    }, [query, games.length]);
 
     const filteredGames = games.filter(game =>
         game.name.toLowerCase().includes(query.toLowerCase())
@@ -30,31 +42,33 @@ const GameSearch = ({ setMenuOpen }) => {
                 </div>
             </div>
 
-            {showResults && filteredGames.length > 0 && (
+            {showResults && (
                 <div className="absolute mt-1 w-full max-h-60 overflow-y-auto bg-[#00273D] rounded-xl shadow-lg z-50">
-                    {filteredGames.map(game => (
-                        <Link
-                            href={`/game/${game.slug}`}
-                            key={game.id}
-                            className="flex items-center gap-3 p-3 hover:bg-[#004060] rounded-xl"
-                            onClick={() => {
-                                setQuery('');
-                                setShowResults(false);
-                                setMenuOpen(false)
-                            }}
-                        >
-                            <img src={game.image} alt={game.name} className="w-10 h-10 rounded-lg object-cover" />
-                            <span className="text-white">{game.name}</span>
-                        </Link>
-                    ))}
+                    {loading ? (
+                        <div className="p-3 text-white text-center">Loading...</div>
+                    ) : filteredGames.length > 0 ? (
+                        filteredGames.map(game => (
+                            <Link
+                                href={`/game/${game.slug}`}
+                                key={game.id}
+                                className="flex items-center gap-3 p-3 hover:bg-[#004060] rounded-xl"
+                                onClick={() => {
+                                    setQuery('');
+                                    setShowResults(false);
+                                    setMenuOpen(false)
+                                }}
+                                prefetch={false}
+                            >
+                                <img src={game.image} alt={game.name} className="w-10 h-10 rounded-lg object-cover" loading="lazy" />
+                                <span className="text-white">{game.name}</span>
+                            </Link>
+                        ))
+                    ) : (
+                        <div className="p-3 text-white">No games found.</div>
+                    )}
                 </div>
             )}
 
-            {showResults && filteredGames.length === 0 && (
-                <div className="absolute mt-1 w-full bg-[#00273D] rounded-xl p-3 text-white">
-                    No games found.
-                </div>
-            )}
         </div>
     );
 };

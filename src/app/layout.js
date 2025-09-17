@@ -4,8 +4,7 @@ import "./globals.css";
 import Navbar from "@/commponats/Navbar";
 import Footer from "@/commponats/Footer";
 import { usePathname } from "next/navigation";
-import games from "@/data/gameData";
-import { blogsDT } from "@/data/BlogDetail";
+import { useEffect, useState } from "react";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,72 +18,114 @@ const geistMono = Geist_Mono({
 
 export default function RootLayout({ children }) {
   const pathname = usePathname();
+  const [pageMetadata, setPageMetadata] = useState({
+    title: "FinzoGames - Play Exciting Online Games",
+    description: "FinzoGames.com offers exciting online games, including action, adventure, racing, and puzzle games. Play online games, explore new challenges, and enjoy fun gaming experiences!",
+    url: `https://finzogames.com${pathname}`,
+    image: "https://finzogames.com/imgs/logo.png"
+  });
 
-  let pageTitle = "FinzoGames - Play Exciting Online Games";
-  let pageDescription =
-    "FinzoGames.com offers exciting online games, including action, adventure, racing, and puzzle games. Play online games, explore new challenges, and enjoy fun gaming experiences!";
-  let pageUrl = `https://finzogames.com${pathname}`;
-  let pageImage = "https://finzogames.com/imgs/logo.png";
+  useEffect(() => {
+    const updateMetadata = async () => {
+      let newMetadata = {
+        title: "FinzoGames - Play Exciting Online Games",
+        description: "FinzoGames.com offers exciting online games, including action, adventure, racing, and puzzle games. Play online games, explore new challenges, and enjoy fun gaming experiences!",
+        url: `https://finzogames.com${pathname}`,
+        image: "https://finzogames.com/imgs/logo.png"
+      };
 
-  if (pathname.startsWith("/game/")) {
-    const slug = pathname.split("/")[2];
-    const game = games.find((g) => g.slug === slug);
-    if (game) {
-      pageTitle = `${game.name} - Play Game | FinzoGames`;
-      pageDescription = game.description?.overview || pageDescription;
-      pageImage = game.image || pageImage;
-    }
-  }
+      if (pathname.startsWith("/game/")) {
+        const slug = pathname.split("/")[2];
+        try {
+          const { default: games } = await import("@/data/gameData");
+          const game = games.find((g) => g.slug === slug);
+          if (game) {
+            newMetadata.title = `${game.name} - Play Game | FinzoGames`;
+            newMetadata.description = game.description?.overview || newMetadata.description;
+            newMetadata.image = game.image || newMetadata.image;
+          }
+        } catch (error) {
+          console.error('Error loading game data:', error);
+        }
+      }
 
-  if (pathname.startsWith("/blog/")) {
-    const slug = pathname.split("/")[1];
-    const blog = blogsDT.find((b) => b.slug === slug);
-    if (blog) {
-      pageTitle = `${blog.name} - Blog | FinzoGames`;
-      pageDescription = blog?.overview || pageDescription;
-      pageImage = blog.imges || pageImage;
-    }
-  }
+      if (pathname.startsWith("/blog/")) {
+        const slug = pathname.split("/")[1];
+        try {
+          const { blogsDT } = await import("@/data/BlogDetail");
+          const blog = blogsDT.find((b) => b.slug === slug);
+          if (blog) {
+            newMetadata.title = `${blog.name} - Blog | FinzoGames`;
+            newMetadata.description = blog?.overview || newMetadata.description;
+            newMetadata.image = blog.imges || newMetadata.image;
+          }
+        } catch (error) {
+          console.error('Error loading blog data:', error);
+        }
+      }
 
-  switch (pathname) {
-    case "/about":
-      pageTitle = "About FinzoGames";
-      pageDescription = "Learn more about FinzoGames and our mission.";
-      break;
-    case "/contact":
-      pageTitle = "Contact FinzoGames";
-      pageDescription = "Get in touch with the FinzoGames team for support or inquiries.";
-      break;
-    case "/privacy-policy":
-      pageTitle = "Privacy Policy | FinzoGames";
-      pageDescription = "Read the privacy policy of FinzoGames.";
-      break;
-    case "/Terms-Conditions":
-      pageTitle = "Terms & Conditions | FinzoGames";
-      pageDescription = "Read the terms and conditions of FinzoGames services.";
-      break;
-  }
+      setPageMetadata(newMetadata);
+    };
+
+    updateMetadata();
+  }, [pathname]);
+
+  useEffect(() => {
+    const updateStaticPages = () => {
+      let updates = {};
+      switch (pathname) {
+        case "/about":
+          updates = {
+            title: "About FinzoGames",
+            description: "Learn more about FinzoGames and our mission."
+          };
+          break;
+        case "/contact":
+          updates = {
+            title: "Contact FinzoGames",
+            description: "Get in touch with the FinzoGames team for support or inquiries."
+          };
+          break;
+        case "/privacy-policy":
+          updates = {
+            title: "Privacy Policy | FinzoGames",
+            description: "Read the privacy policy of FinzoGames."
+          };
+          break;
+        case "/Terms-Conditions":
+          updates = {
+            title: "Terms & Conditions | FinzoGames",
+            description: "Read the terms and conditions of FinzoGames services."
+          };
+          break;
+      }
+      if (Object.keys(updates).length > 0) {
+        setPageMetadata(prev => ({ ...prev, ...updates }));
+      }
+    };
+    updateStaticPages();
+  }, [pathname]);
 
   return (
     <html lang="en">
       <head>
-        <title>{pageTitle}</title>
-        <meta name="description" content={pageDescription} />
+        <title>{pageMetadata.title}</title>
+        <meta name="description" content={pageMetadata.description} />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link rel="canonical" href={pageUrl} />
+        <link rel="canonical" href={pageMetadata.url} />
 
         {/* Open Graph */}
-        <meta property="og:title" content={pageTitle} />
-        <meta property="og:description" content={pageDescription} />
+        <meta property="og:title" content={pageMetadata.title} />
+        <meta property="og:description" content={pageMetadata.description} />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content={pageUrl} />
-        <meta property="og:image" content={pageImage} />
+        <meta property="og:url" content={pageMetadata.url} />
+        <meta property="og:image" content={pageMetadata.image} />
 
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={pageTitle} />
-        <meta name="twitter:description" content={pageDescription} />
-        <meta name="twitter:image" content={pageImage} />
+        <meta name="twitter:title" content={pageMetadata.title} />
+        <meta name="twitter:description" content={pageMetadata.description} />
+        <meta name="twitter:image" content={pageMetadata.image} />
       </head>
 
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
