@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useMemo } from "react";
 import { CgGames } from "react-icons/cg";
 import WelcomePage from "./WelcometoFinzoGames";
-import SmoothGameGrid from "@/components/SmoothGameGrid";
+import LazyGameGrid from "@/components/LazyGameGrid";
 
 
 const categoryImages = {
@@ -56,7 +56,7 @@ const Game = () => {
                             <h2 className="text-2xl font-bold text-white ">{category}</h2>
                         </button>
 
-                        <SmoothGameGrid games={gamesByCategory[category]} />
+                        <LazyGameGrid games={gamesByCategory[category]} />
 
                     </div>
                 ))
@@ -65,7 +65,7 @@ const Game = () => {
                     <button className="mb-4 flex items-center gap-3 px-6 py-3 rounded-2xl text-white  text-[18px] sm:text-[20px] cursor-pointer transition bg-[#00273D] font-semibold">
                         <CgGames className="text-3xl" />{buttonType} Games
                     </button>
-                    <SmoothGameGrid games={filteredGames} />
+                    <LazyGameGrid games={filteredGames} />
                 </div>
             }
             <WelcomePage />

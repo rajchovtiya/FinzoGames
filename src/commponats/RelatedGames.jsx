@@ -1,7 +1,7 @@
 'use client';
 import useRelatedGames from '@/customHook/useRelatedGames';
 import Link from 'next/link';
-import SmoothGameGrid from "@/components/SmoothGameGrid";
+import LazyGameGrid from "@/components/LazyGameGrid";
 
 const RelatedGames = ({ currentGame }) => {
     const { relatedGames, loading } = useRelatedGames(currentGame);
@@ -15,7 +15,7 @@ const RelatedGames = ({ currentGame }) => {
     return (
         <div className="mt-10">
             <h2 className="text-2xl font-bold text-white mb-5">Related Games</h2>
-            <SmoothGameGrid games={relatedGames} />
+            <LazyGameGrid games={relatedGames} />
         </div>
     );
 };

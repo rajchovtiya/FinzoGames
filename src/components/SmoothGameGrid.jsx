@@ -2,6 +2,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import OptimizedImage from './OptimizedImage';
+import { imageOptimizer } from '@/utils/imageOptimizer';
+import { requestCoalescer } from '@/utils/requestCoalescer';
 
 const SmoothGameGrid = ({ games, itemsPerRow = 4 }) => {
   const [visibleGames, setVisibleGames] = useState([]);
@@ -10,10 +12,14 @@ const SmoothGameGrid = ({ games, itemsPerRow = 4 }) => {
   const observerRef = useRef(null);
   const sentinelRef = useRef(null);
 
-  // Initialize with first batch
+  // Initialize with first batch and preload critical images
   useEffect(() => {
     if (games.length > 0) {
-      setVisibleGames(games.slice(0, loadedCount));
+      const initialGames = games.slice(0, loadedCount);
+      setVisibleGames(initialGames);
+      
+      // Preload first 6 images aggressively
+      imageOptimizer.preloadCriticalImages(games, 6);
     }
   }, [games, loadedCount]);
 
@@ -70,7 +76,8 @@ const SmoothGameGrid = ({ games, itemsPerRow = 4 }) => {
                 src={game.image}
                 alt={game.name}
                 className="max-w-[160px] xl:max-w-[200px] rounded-3xl object-cover"
-                loading={index < 6 ? "eager" : "lazy"} // Load first 6 immediately
+                loading={index < 6 ? "eager" : "lazy"}
+                priority={index < 6} // Compress first 6 images immediately
               />
               <div className="absolute top-0 left-0 w-full h-full rounded-2xl bg-black opacity-0 group-hover:opacity-60 transition-all duration-300"></div>
               <div className="absolute bottom-0 z-30 opacity-0 group-hover:opacity-100 transition-all duration-300">

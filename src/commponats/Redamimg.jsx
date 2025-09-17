@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { loadGameData } from "@/utils/dataCache";
-import SmoothGameGrid from "@/components/SmoothGameGrid";
+import LazyGameGrid from "@/components/LazyGameGrid";
 
 const shuffleArray = (arr) => {
     return [...arr].sort(() => Math.random() - 0.5);
@@ -40,7 +40,7 @@ const GamesSection = () => {
                 <h2 className="text-2xl font-bold text-white mb-5 flex items-center gap-3">
                    <img src="/imgs/Vector.png" alt="" className="max-w-[25px]" /> Popular Games
                 </h2>
-                <SmoothGameGrid games={popularGames} />
+                <LazyGameGrid games={popularGames} />
             </div>
 
             {/* Best Games */}
@@ -48,7 +48,7 @@ const GamesSection = () => {
                 <h2 className="text-2xl font-bold text-white mb-5 flex items-center gap-3">
                    <img src="/imgs/Vector.png" alt="" className="max-w-[25px]" /> Best Games
                 </h2>
-                <SmoothGameGrid games={bestGames} />
+                <LazyGameGrid games={bestGames} />
             </div>
         </div>
     );
