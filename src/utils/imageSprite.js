@@ -9,6 +9,11 @@ class ImageSpriteManager {
 
   // Create sprite from game images
   async createGameSprite(games, spriteId = 'default') {
+    // Skip sprite creation in SSR or if Canvas not supported
+    if (typeof window === 'undefined' || !this.isCanvasSupported()) {
+      return null;
+    }
+
     if (this.sprites.has(spriteId)) {
       return this.sprites.get(spriteId);
     }
@@ -27,25 +32,39 @@ class ImageSpriteManager {
       return sprite;
     } catch (error) {
       this.spritePromises.delete(spriteId);
-      throw error;
+      return null;
+    }
+  }
+
+  isCanvasSupported() {
+    try {
+      const canvas = document.createElement('canvas');
+      return !!(canvas.getContext && canvas.getContext('2d'));
+    } catch (error) {
+      return false;
     }
   }
 
   async buildSprite(games, spriteId) {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    
-    const imagesToSprite = games.slice(0, this.maxImagesPerSprite);
-    const cols = Math.ceil(Math.sqrt(imagesToSprite.length));
-    const rows = Math.ceil(imagesToSprite.length / cols);
-    
-    canvas.width = cols * this.spriteSize;
-    canvas.height = rows * this.spriteSize;
+    try {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      
+      if (!ctx) {
+        throw new Error('Canvas context not available');
+      }
+      
+      const imagesToSprite = games.slice(0, this.maxImagesPerSprite);
+      const cols = Math.ceil(Math.sqrt(imagesToSprite.length));
+      const rows = Math.ceil(imagesToSprite.length / cols);
+      
+      canvas.width = cols * this.spriteSize;
+      canvas.height = rows * this.spriteSize;
 
-    const spriteMap = new Map();
-    const loadPromises = [];
+      const spriteMap = new Map();
+      const loadPromises = [];
 
-    imagesToSprite.forEach((game, index) => {
+      imagesToSprite.forEach((game, index) => {
       const col = index % cols;
       const row = Math.floor(index / cols);
       const x = col * this.spriteSize;
@@ -87,20 +106,28 @@ class ImageSpriteManager {
     const format = this.supportsWebP() ? 'image/webp' : 'image/jpeg';
     const spriteDataUrl = canvas.toDataURL(format, 0.8);
 
-    return {
-      dataUrl: spriteDataUrl,
-      map: spriteMap,
-      id: spriteId,
-      width: canvas.width,
-      height: canvas.height
-    };
+      return {
+        dataUrl: spriteDataUrl,
+        map: spriteMap,
+        id: spriteId,
+        width: canvas.width,
+        height: canvas.height
+      };
+    } catch (error) {
+      throw error;
+    }
   }
 
   supportsWebP() {
-    const canvas = document.createElement('canvas');
-    canvas.width = 1;
-    canvas.height = 1;
-    return canvas.toDataURL('image/webp').indexOf('data:image/webp') === 0;
+    try {
+      if (!this.isCanvasSupported()) return false;
+      const canvas = document.createElement('canvas');
+      canvas.width = 1;
+      canvas.height = 1;
+      return canvas.toDataURL('image/webp').indexOf('data:image/webp') === 0;
+    } catch (error) {
+      return false;
+    }
   }
 
   // Get sprite position for a specific image
